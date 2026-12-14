@@ -22,17 +22,18 @@ describe('Photo Service', () => {
     vi.clearAllMocks();
   });
 
-  it('should upload a valid JPEG image', async () => {
+  it('should upload a valid JPEG image using a tenant-scoped key', async () => {
     const file = Buffer.from([0xff, 0xd8, 0xff, 0x00]);
 
     const key = await savePhoto(
+      'tenant-123',
       'user-123',
       file,
       'image/jpeg',
     );
 
     expect(key).toMatch(
-      /^users\/user-123\/photos\/.+\.jpg$/,
+      /^tenants\/tenant-123\/users\/user-123\/photos\/.+\.jpg$/,
     );
 
     expect(uploadPhotoMock).toHaveBeenCalledOnce();
@@ -47,7 +48,7 @@ describe('Photo Service', () => {
     const file = Buffer.from('test');
 
     await expect(
-      savePhoto('user-123', file, 'image/gif'),
+      savePhoto('tenant-123', 'user-123', file, 'image/gif'),
     ).rejects.toThrow('Unsupported image format.');
 
     expect(uploadPhotoMock).not.toHaveBeenCalled();
@@ -55,7 +56,12 @@ describe('Photo Service', () => {
 
   it('should reject empty files', async () => {
     await expect(
-      savePhoto('user-123', Buffer.alloc(0), 'image/jpeg'),
+      savePhoto(
+        'tenant-123',
+        'user-123',
+        Buffer.alloc(0),
+        'image/jpeg',
+      ),
     ).rejects.toThrow('The uploaded image is empty.');
 
     expect(uploadPhotoMock).not.toHaveBeenCalled();
@@ -65,7 +71,7 @@ describe('Photo Service', () => {
     const file = Buffer.alloc(5 * 1024 * 1024 + 1);
 
     await expect(
-      savePhoto('user-123', file, 'image/jpeg'),
+      savePhoto('tenant-123', 'user-123', file, 'image/jpeg'),
     ).rejects.toThrow(
       'Image exceeds the maximum size of 5 MB.',
     );
@@ -77,7 +83,7 @@ describe('Photo Service', () => {
     const file = Buffer.from('not a real JPEG');
 
     await expect(
-      savePhoto('user-123', file, 'image/jpeg'),
+      savePhoto('tenant-123', 'user-123', file, 'image/jpeg'),
     ).rejects.toThrow(
       'The image content does not match its declared format.',
     );
@@ -86,11 +92,12 @@ describe('Photo Service', () => {
   });
 
   it('should delete a photo from storage', async () => {
-    await removePhoto('users/user-123/photos/photo.jpg');
+    const key =
+      'tenants/tenant-123/users/user-123/photos/photo.jpg';
+
+    await removePhoto(key);
 
     expect(deletePhotoMock).toHaveBeenCalledOnce();
-    expect(deletePhotoMock).toHaveBeenCalledWith(
-      'users/user-123/photos/photo.jpg',
-    );
+    expect(deletePhotoMock).toHaveBeenCalledWith(key);
   });
 });

@@ -21,7 +21,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   }));
 
   await app.register(photoRoutes, {
-    prefix: '/api/v1/photos',
+    prefix: '/v1/api/photos',
   });
 
   return app;

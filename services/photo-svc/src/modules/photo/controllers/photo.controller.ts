@@ -30,6 +30,7 @@ export async function uploadPhotoController(
     const file = await uploadedFile.toBuffer();
 
     const key = await savePhoto(
+      request.user.tenant_id,
       request.user.sub,
       file,
       uploadedFile.mimetype,

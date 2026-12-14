@@ -47,10 +47,15 @@ function hasValidImageSignature(
 }
 
 export async function savePhoto(
+  tenantId: string,
   userId: string,
   file: Buffer,
   contentType: string,
 ): Promise<string> {
+  if (!tenantId || !userId) {
+    throw new Error('Tenant ID and user ID are required.');
+  }
+
   if (!ALLOWED_IMAGE_TYPES.includes(contentType)) {
     throw new Error('Unsupported image format.');
   }
@@ -73,7 +78,8 @@ export async function savePhoto(
     'image/webp': 'webp',
   }[contentType];
 
-  const key = `users/${userId}/photos/${randomUUID()}.${extension}`;
+  const key =
+    `tenants/${tenantId}/users/${userId}/photos/${randomUUID()}.${extension}`;
 
   await uploadPhoto(key, file, contentType);
 
