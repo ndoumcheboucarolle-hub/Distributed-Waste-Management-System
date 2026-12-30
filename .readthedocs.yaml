@@ -1,3 +1,4 @@
+# Read the Docs build configuration (https://docs.readthedocs.io/en/stable/config-file/v2.html)
 version: 2
 
 build:
@@ -5,9 +6,10 @@ build:
   tools:
     python: "3.12"
 
+mkdocs:
+  configuration: mkdocs.yml
+  fail_on_warning: true
+
 python:
   install:
     - requirements: docs/requirements.txt
-
-mkdocs:
-  configuration: mkdocs.yml
